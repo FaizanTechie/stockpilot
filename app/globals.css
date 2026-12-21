@@ -11,7 +11,7 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:3px soli
 .brand-mark { width:41px; height:41px; border-radius:13px; display:grid; place-items:center; background:var(--blue); color:white; box-shadow:0 3px 8px #0071e329; }
 .brand b { display:block; font-size:22px; letter-spacing:-1.1px; line-height:1.1; }
 .brand small,.sidebar-bottom small { display:block; color:var(--muted); font-size:11px; margin-top:3px; }
-.workspace { display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:#fafafa; border-radius:12px; padding:11px; margin-bottom:26px; }
+.workspace { display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:#fafafa; border-radius:12px; padding:11px; margin-bottom:26px; text-align:left; width:100%; }
 .workspace-icon,.avatar { display:grid; place-items:center; flex:none; width:35px; height:35px; border-radius:10px; font-weight:700; color:#345a88; background:#e4edfa; }
 .workspace-text { min-width:0; flex:1; }
 .workspace-text small { display:block; font-size:11px; color:var(--muted); }

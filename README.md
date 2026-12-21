@@ -38,7 +38,9 @@ Next.js App Router, TypeScript, Tailwind CSS, Lucide React and Recharts.
 
 ## Deployment and database
 
-The current version has no Supabase connection or authentication. A production multi-business release requires a properly implemented and verified backend before handling private data. No environment variables are required for the local demo.
+The current application has no Supabase connection or authentication. No environment variables are required for the local demo.
+
+`supabase/migrations/001_inventory.sql` contains the draft PostgreSQL inventory model, stock movement triggers and an atomic transaction function. It has not been run against a database. Account integration and access controls are still required before using it with private business data.
 
 ## Screenshots
 
@@ -48,7 +50,7 @@ Screenshots can be added here after deployment.
 
 Vercel demo deployment — https://stockpilot-xi-five.vercel.app
 
-GitHub repository creation is pending.
+[GitHub repository](https://github.com/FaizanTechie/stockpilot)
 
 ## License
 

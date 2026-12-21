@@ -5,7 +5,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { type Store, type Product, type Supplier, seed, uid, money, dateLabel, adjust, transact } from "../lib/inventory";
 
 type Page = "Dashboard" | "Products" | "Categories" | "Inventory" | "Sales" | "Purchases" | "Suppliers" | "Reports" | "Settings";
-type Modal = { kind: "product"; item?: Product } | { kind: "category"; item?: string } | { kind: "supplier"; item?: Supplier } | { kind: "adjust" | "sale" | "purchase" };
+type Modal = { kind: "product"; item?: Product } | { kind: "category"; item?: string } | { kind: "supplier"; item?: Supplier } | { kind: "adjust" | "sale" | "purchase" } | { kind: "transaction"; item: Store["transactions"][number] };
 const groups: {label:string; items:{name:Page; icon:typeof LayoutDashboard}[]}[] = [
   {label:"WORKSPACE",items:[{name:"Dashboard",icon:LayoutDashboard},{name:"Products",icon:Boxes},{name:"Inventory",icon:Warehouse},{name:"Sales",icon:ShoppingCart},{name:"Purchases",icon:Truck}]},
   {label:"MANAGE",items:[{name:"Categories",icon:Tags},{name:"Suppliers",icon:Users},{name:"Reports",icon:ChartNoAxesCombined},{name:"Settings",icon:Settings}]}
@@ -90,7 +90,6 @@ export default function StockPilot() {
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to save changes."); }
   }
   function removeProduct(p:Product) {
-    if (s.transactions.some(t=>t.lines.some(l=>l.productId===p.id))) { setNotice("Products with transaction history cannot be deleted."); return; }
     if (p.stock !== 0) { setNotice("Adjust stock to zero before deleting this product."); return; }
     if (confirm("Delete this product?")) save({...s,products:s.products.filter(x=>x.id!==p.id)},"Product deleted");
   }
@@ -122,13 +121,13 @@ export default function StockPilot() {
   };
   function transactionTable(txs:Store["transactions"]) {
     return <div className="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Date</th><th>Items</th><th className="right">Amount</th></tr></thead>
-      <tbody>{txs.length ? txs.map(t=><tr key={t.id}><td className="strong">{t.id}</td><td><span className={"type "+t.kind}>{t.kind==="sale"?<ArrowUpRight size={14}/>:<ArrowDownLeft size={14}/>} {t.kind==="sale"?"Sale":"Purchase"}</span></td><td>{dateLabel(t.date)}</td><td>{t.lines.reduce((a,l)=>a+l.quantity,0)} units</td><td className="right strong">{money(t.total)}</td></tr>) : <tr><td colSpan={5} className="empty">No transactions yet.</td></tr>}</tbody></table></div>;
+      <tbody>{txs.length ? txs.map(t=><tr key={t.id}><td className="strong"><button className="text-link" onClick={()=>open({kind:"transaction",item:t})}>{t.id}</button></td><td><span className={"type "+t.kind}>{t.kind==="sale"?<ArrowUpRight size={14}/>:<ArrowDownLeft size={14}/>} {t.kind==="sale"?"Sale":"Purchase"}</span></td><td>{dateLabel(t.date)}</td><td>{t.lines.reduce((a,l)=>a+l.quantity,0)} units</td><td className="right strong">{money(t.total)}</td></tr>) : <tr><td colSpan={5} className="empty">No transactions yet.</td></tr>}</tbody></table></div>;
   }
   return <div className="shell">
     {menu && <div className="scrim" onClick={()=>setMenu(false)}/>}
     <aside className={menu?"sidebar visible":"sidebar"}>
       <div className="brand"><div className="brand-mark"><Package size={24} strokeWidth={2.2}/></div><div><b>StockPilot</b><small>Inventory platform</small></div><button className="mobile-close" onClick={()=>setMenu(false)} aria-label="Close navigation"><X size={19}/></button></div>
-      <div className="workspace"><div className="workspace-icon">{s.business.slice(0,1).toUpperCase()}</div><div className="workspace-text"><small>Workspace</small><b>{s.business}</b></div><ChevronDown size={15} className="muted"/></div>
+      <button className="workspace" onClick={()=>navigate("Settings")}><div className="workspace-icon">{s.business.slice(0,1).toUpperCase()}</div><div className="workspace-text"><small>Workspace</small><b>{s.business}</b></div><ChevronDown size={15} className="muted"/></button>
       <nav>{groups.map(g=><div className="nav-group" key={g.label}><div className="nav-label">{g.label}</div>{g.items.map(({name,icon:Icon})=><button key={name} className={"nav-item "+(page===name?"active":"")} onClick={()=>navigate(name)}><Icon size={19} strokeWidth={1.8}/>{name}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="avatar">NR</div><div><b>Local workspace</b><small>Demo data</small></div></div>
     </aside>
@@ -178,8 +177,12 @@ export default function StockPilot() {
       </div>
     </main>
     {modal && <div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(null);}}><div className="dialog" role="dialog" aria-modal="true">
-      <div className="dialog-head"><h2>{modal.kind==="product"?(modal.item?"Edit product":"Add product"):modal.kind==="category"?(modal.item?"Edit category":"Add category"):modal.kind==="supplier"?(modal.item?"Edit supplier":"Add supplier"):modal.kind==="adjust"?"Adjust stock":modal.kind==="sale"?"Record sale":"Record purchase"}</h2><button className="icon-button" onClick={()=>setModal(null)} aria-label="Close"><X size={19}/></button></div>
-      <form onSubmit={submit}>
+      <div className="dialog-head"><h2>{modal.kind==="transaction"?modal.item.id:modal.kind==="product"?(modal.item?"Edit product":"Add product"):modal.kind==="category"?(modal.item?"Edit category":"Add category"):modal.kind==="supplier"?(modal.item?"Edit supplier":"Add supplier"):modal.kind==="adjust"?"Adjust stock":modal.kind==="sale"?"Record sale":"Record purchase"}</h2><button className="icon-button" onClick={()=>setModal(null)} aria-label="Close"><X size={19}/></button></div>
+      {modal.kind==="transaction" ? <div>
+        <p className="muted">{dateLabel(modal.item.date)} · {modal.item.kind==="sale"?"Sale":"Purchase"}{modal.item.supplier?" · "+modal.item.supplier:""}</p>
+        {modal.item.lines.map((l,i)=><div className="health-row" key={i}><span>{l.name} × {l.quantity}</span><b>{money(l.quantity*l.unit)}</b></div>)}
+        <div className="total-line">Total <b>{money(modal.item.total)}</b></div>
+      </div> : <form onSubmit={submit}>
         {modal.kind==="product" && <>
           <Field label="Product name"><input name="name" required defaultValue={modal.item?.name}/></Field>
           <Field label="SKU"><input name="sku" required defaultValue={modal.item?.sku}/></Field>
@@ -198,7 +201,7 @@ export default function StockPilot() {
         </>}
         {error && <div className="error">{error}</div>}
         <div className="dialog-footer"><button type="button" className="secondary" onClick={()=>setModal(null)}>Cancel</button><button className="primary" type="submit">Save</button></div>
-      </form>
+      </form>}
     </div></div>}
     {notice && <div className="toast" role="status">{notice}</div>}
   </div>;
