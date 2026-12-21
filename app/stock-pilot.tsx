@@ -112,7 +112,7 @@ export default function StockPilot() {
     {label:"Total products",value:s.products.length.toLocaleString(),icon:Boxes,tone:"blue",detail:"Across all categories"},
     {label:"Stock quantity",value:stock.toLocaleString(),icon:Layers3,tone:"purple",detail:"Units in inventory"},
     {label:"Inventory value",value:money(value),icon:CircleDollarSign,tone:"green",detail:"At purchase cost"},
-    {label:"Total sales",value:money(totalSales),icon:ChartNoAxesCombined,tone:"amber",detail:"All-time revenue"}
+    {label:"Total sales",value:money(totalSales),icon:ChartNoAxesCombined,tone:"neutral",detail:"All-time revenue"}
   ];
   const primary: Partial<Record<Page,{label:string;modal:Modal}>> = {
     Products:{label:"Add product",modal:{kind:"product"}},Categories:{label:"Add category",modal:{kind:"category"}},
@@ -142,15 +142,14 @@ export default function StockPilot() {
           <div className="dashboard-grid">
             <Panel title="Sales overview" subtitle="Revenue over time" action={<select className="compact" value={period} onChange={e=>setPeriod(e.target.value)}><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>}>
               <div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chart} margin={{top:12,right:10,left:0,bottom:0}}>
-                <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0071e3" stopOpacity={0.19}/><stop offset="100%" stopColor="#0071e3" stopOpacity={0.01}/></linearGradient></defs>
-                <CartesianGrid stroke="#ececf0" strokeDasharray="3 4" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:"#86868b",fontSize:11}} interval={Math.max(0,Math.floor(Number(period)/5)-1)}/>
-                <YAxis axisLine={false} tickLine={false} tick={{fill:"#86868b",fontSize:11}} width={52} tickFormatter={v=>"$"+(v>=1000?(v/1000)+"k":v)}/>
-                <Tooltip formatter={v=>money(Number(v))}/><Area type="monotone" dataKey="total" name="Revenue" stroke="#0071e3" strokeWidth={2.5} fill="url(#fill)"/>
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 4" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:"var(--text-secondary)",fontSize:11}} interval={Math.max(0,Math.floor(Number(period)/5)-1)}/>
+                <YAxis axisLine={false} tickLine={false} tick={{fill:"var(--text-secondary)",fontSize:11}} width={52} tickFormatter={v=>"$"+(v>=1000?(v/1000)+"k":v)}/>
+                <Tooltip formatter={v=>money(Number(v))} contentStyle={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10,color:"var(--text)"}}/><Area type="monotone" dataKey="total" name="Revenue" stroke="var(--accent)" strokeWidth={2.5} fill="var(--accent-soft)"/>
               </AreaChart></ResponsiveContainer></div>
             </Panel>
             <Panel title="Stock health" subtitle="Current inventory status">
-              <div className="health"><div className="health-bar"><span style={{flex:Math.max(0,s.products.length-low.length),background:"#248a3d"}}/><span style={{flex:Math.max(0,low.length-out.length),background:"#e8a23b"}}/><span style={{flex:out.length,background:"#d70015"}}/></div>
-                {[["In stock",s.products.length-low.length,"#248a3d"],["Low stock",low.length-out.length,"#e8a23b"],["Out of stock",out.length,"#d70015"]].map(([label,n,color])=><div className="health-row" key={String(label)}><span><i style={{background:String(color)}}/>{label}</span><b>{n}</b></div>)}
+              <div className="health"><div className="health-bar"><span style={{flex:Math.max(0,s.products.length-low.length),background:"var(--success)"}}/><span style={{flex:Math.max(0,low.length-out.length),background:"var(--warning)"}}/><span style={{flex:out.length,background:"var(--danger)"}}/></div>
+                {[["In stock",s.products.length-low.length,"var(--success)"],["Low stock",low.length-out.length,"var(--warning)"],["Out of stock",out.length,"var(--danger)"]].map(([label,n,color])=><div className="health-row" key={String(label)}><span><i style={{background:String(color)}}/>{label}</span><b>{n}</b></div>)}
                 <button className="text-link" onClick={()=>navigate("Inventory")}>View inventory <ChevronRight size={15}/></button>
               </div>
             </Panel>
