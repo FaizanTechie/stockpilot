@@ -46,7 +46,9 @@ Screenshots can be added here after deployment.
 
 ## Links
 
-GitHub and Vercel links are pending.
+Vercel demo deployment — https://stockpilot-xi-five.vercel.app
+
+GitHub repository creation is pending.
 
 ## License
 
